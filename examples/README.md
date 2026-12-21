@@ -1,4 +1,8 @@
-# Eight waves, two different fourth moments
+# Fourth moments of exponential sums
+
+[Two waves](two-waves.md) show why the frequencies matter. The calculation below uses eight waves and can be checked with Python.
+
+## Eight waves, two different fourth moments
 
 Take eight waves of equal strength. At time zero they all line up. Divide their sum by eight so its peak is one. How much of that peak survives across the interval?
 
