@@ -8,7 +8,7 @@
 
 Imagine adding $n$ waves together. They can line up at one instant and cancel almost everywhere else. How high can that one peak rise if we fix the average size of the sum?
 
-The answer depends on how we measure size. The $L^q$ norm raises the magnitude to the power $q$, averages it over the unit interval, then takes the $q$th root. Larger exponents give more weight to tall peaks.
+The answer depends on how we measure size. The $L^q$ norm raises the magnitude to the power $q$, averages it over the unit interval, then raises that average to the power $1/q$. Larger exponents give more weight to tall peaks.
 
 **At four, the answer changes.** Two familiar ways of building a peak both give a scale of $\sqrt n$. Combining peaks of several widths in a single sum gives an extra factor of $(\log(2n))^{1/4}$. The proof shows that no construction can improve that growth rate.
 
