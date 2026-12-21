@@ -7,13 +7,13 @@ Add up $n$ waves and measure the average size of their sum over one second. How 
 
 If the root mean square is one, the largest possible peak grows in proportion to $n$. [In 2016, Tamás Erdélyi asked](https://arxiv.org/pdf/1602.02315#page=7) what happens if we use higher powers, which give more weight to the peaks.
 
-I proved matching upper and lower bounds for every fixed power above two. For powers $2<q<4$, the peak still grows like $n^{2/q}$ when the average of the $q$th power is fixed. At four this formula underestimates the peak.
+I proved matching upper and lower bounds for every fixed power above two. For $2<q<4$, the largest peak of a sum $f$ still grows like $n^{2/q}$ when the average of $|f|^q$ is one. At four this formula underestimates the peak.
 
 <a name="what-was-open"></a>
 
 ## The fourth power
 
-Call the sum $f$ and fix the average of $|f|^4$ at one. [Erdélyi’s examples](https://doi.org/10.1070/SM8670) reached peaks of order $\sqrt n$. His upper bound allowed $n^{3/4}$.
+Fix the average of $|f|^4$ at one. [Erdélyi’s examples](https://doi.org/10.1070/SM8670) reached peaks of order $\sqrt n$. His upper bound allowed $n^{3/4}$.
 
 The sharp growth rate, up to constant factors, is
 
@@ -29,7 +29,7 @@ If each wave completes a whole number of cycles in that second, the peak can nev
 
 ## Theorem 1.1
 
-Let $f$ be a sum of at most $n$ complex exponentials on $[0,1]$ with arbitrary real frequencies. Write $\|f\|_q$ for the $q$th root of the average of $|f|^q$. When $\|f\|_q=1$, the largest possible peak has order $B_q(n)$.
+Let $f$ be a sum of at most $n$ complex exponentials on $[0,1]$ with arbitrary real frequencies. To get $\|f\|_q$, raise the average of $|f|^q$ to the power $1/q$. When $\|f\|_q=1$, the largest possible peak has order $B_q(n)$.
 
 | Exponent | $B_q(n)$ |
 | --- | --- |
