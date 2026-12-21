@@ -1,0 +1,309 @@
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+PASS FourierImports (0 warnings)
+PASS EMultiBase (0 warnings)
+PASS FejerQuad (0 warnings)
+PASS EPeak (0 warnings)
+PASS CircDef (0 warnings)
+PASS CarrierBase (0 warnings)
+PASS EGrid (0 warnings)
+PASS CircBasic (0 warnings)
+PASS EMultiCollision (0 warnings)
+PASS CarrierEnergy (0 warnings)
+PASS ArcCoverBase (0 warnings)
+PASS EMultiPhase (0 warnings)
+PASS EDamp (0 warnings)
+PASS CircParseval (0 warnings)
+PASS EMultiSpike (0 warnings)
+PASS Carrier (0 warnings)
+PASS EMultiEnergy (0 warnings)
+PASS ArcCover (0 warnings)
+PASS EPeakNorm (0 warnings)
+PASS EDampTrough (0 warnings)
+PASS EPeakMGF (0 warnings)
+PASS ETransfer (0 warnings)
+PASS EDampSpectral (0 warnings)
+PASS EMulti (0 warnings)
+PASS FRFlip (0 warnings)
+PASS EPeakGreedy (0 warnings)
+PASS EDampFractional (0 warnings)
+PASS EMultiSub (0 warnings)
+PASS FRPair (0 warnings)
+PASS EDampBridge (0 warnings)
+PASS EPeakPower (0 warnings)
+PASS FejerKernel (0 warnings)
+PASS EClaims (0 warnings)
+PASS EMultiFinite (0 warnings)
+PASS FejerSQ (0 warnings)
+PASS JensenBase (0 warnings)
+PASS LocalBernstein (0 warnings)
+PASS FejerPol (0 warnings)
+PASS EDampRadial (0 warnings)
+PASS Ordered (0 warnings)
+PASS Packet (0 warnings)
+PASS Jensen (0 warnings)
+PASS EMultiNorm (0 warnings)
+PASS ArcSingle (0 warnings)
+PASS MomentShift (0 warnings)
+PASS PacketPath (0 warnings)
+PASS BundleCore (0 warnings)
+PASS TrErrorBase (0 warnings)
+PASS PacketMoment (0 warnings)
+PASS Bundle (0 warnings)
+PASS TrError (0 warnings)
+PASS UpperDFT (0 warnings)
+PASS Poiss (0 warnings)
+PASS ProjLeverage (0 warnings)
+PASS CircKernel (0 warnings)
+PASS FRCompact (0 warnings)
+PASS FR (0 warnings)
+PASS EMultiUnified (0 warnings)
+PASS CircBounds (0 warnings)
+PASS LocalMass (0 warnings)
+PASS TrErrorMass (0 warnings)
+PASS TrErrorPoisson (0 warnings)
+PASS Fejer (0 warnings)
+PASS FirstPoly (0 warnings)
+PASS ArcPack (0 warnings)
+PASS TrErrorKernels (0 warnings)
+PASS RadiusBase (0 warnings)
+PASS ZeroBound (0 warnings)
+PASS ArcBudget (0 warnings)
+PASS RadiusBound (0 warnings)
+PASS RadiusIntegralBase (0 warnings)
+PASS ArcSum (0 warnings)
+PASS RadiusIntegral (0 warnings)
+PASS AngularProof (0 warnings)
+PASS Universal (0 warnings)
+PASS ErdelyiUpper (0 warnings)
+PASS Erdelyi (0 warnings)
+def Weighted.RealWave : {s : ℕ} → (Fin s → ℂ) → (Fin s → ℝ) → ℝ → ℂ :=
+fun {s} a v x => ∑ k, a k * Complex.exp (Complex.I * ↑(v k) * ↑x)
+def EPeak.lp : ℝ → (ℝ → ℂ) → ℝ :=
+fun p f => (∫ (t : ℝ) in 0 ..1, ‖f t‖ ^ p) ^ (1 / p)
+def EPeak.B : ℝ → ℝ → ℝ :=
+fun p s => if p < 4 then s ^ (2 / p) else if p = 4 then s ^ (1 / 2) * Real.log (2 * s) ^ (1 / 4) else s ^ (1 / 2)
+def Erdelyi.peak : (ℝ → ℂ) → ℝ :=
+fun f => sSup ((fun x => ‖f x‖) '' Set.Icc 0 1)
+def Erdelyi.ratios : ℕ → ℝ → ((ℝ → ℂ) → ℝ) → Set ℝ :=
+fun s p out =>
+  {y |
+    ∃ a v,
+      StrictMono v ∧
+        0 < EPeak.lp p (Weighted.RealWave a v) ∧ y = out (Weighted.RealWave a v) / EPeak.lp p (Weighted.RealWave a v)}
+def Erdelyi.best : ℕ → ℝ → ((ℝ → ℂ) → ℝ) → ℝ :=
+fun s p out => sSup (Erdelyi.ratios s p out)
+def Erdelyi.sharp : ℝ → ((ℝ → ℂ) → ℝ) → (ℕ → ℝ) → Prop :=
+fun p out scale =>
+  ∃ c C,
+    0 < c ∧
+      0 < C ∧
+        ∀ (s : ℕ),
+          0 < s →
+            (Erdelyi.ratios s p out).Nonempty ∧
+              BddAbove (Erdelyi.ratios s p out) ∧
+                c * scale s ≤ Erdelyi.best s p out ∧ Erdelyi.best s p out ≤ C * scale s
+def Weighted.Certificate : ℕ → ℝ → Prop :=
+fun s C =>
+  ∀ᶠ (N : ℕ) in Filter.atTop,
+    ∀ (ξ : Fin s → ℂ),
+      (∀ (i : Fin s), ‖ξ i‖ = 1) →
+        ∃ d,
+          (∀ (i : Fin s), ∑ j ∈ Finset.range (2 * N + 1), d j * ξ i ^ j = 0) ∧
+            1 / 2 ≤ ‖d 0‖ ∧
+              ∑ j ∈ (Finset.range (2 * N + 1)).erase 0, Weighted.weight s (↑j / ↑(2 * N)) * ‖d j‖ ^ 2 ≤
+                C * ↑s / ↑(2 * N)
+def Weighted.Family : Prop :=
+∃ C, 0 < C ∧ ∀ (s : ℕ), 0 < s → Weighted.Certificate s C
+Ostro.projection_leverage {N s : ℕ} (hs : s < N) (ξ : Fin s → ℂ) :
+  ∃ m R,
+    (∀ (i : Fin m), (R i).natDegree < N) ∧
+      (∀ (i : Fin m) (j : Fin s), Polynomial.eval (ξ j) (R i) = 0) ∧
+        (∀ (z : ℂ), ‖z‖ = 1 → ∑ i, ‖Polynomial.eval z (R i)‖ ^ 2 ≤ 1) ∧
+          1 - ↑s / ↑N ≤ ∑ i, ∑ k ∈ Finset.range N, ‖(R i).coeff k‖ ^ 2
+'Ostro.projection_leverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+FR.outer.{u_1} {ι : Type u_1} [Fintype ι] (P : ι → Polynomial ℂ) (n : ℕ) (hd : ∀ (i : ι), (P i).natDegree ≤ n)
+  (hne : ∃ i, P i ≠ 0) :
+  ∃ Q,
+    Q.natDegree ≤ n ∧
+      (∀ (z : ℂ), ‖z‖ = 1 → ‖Polynomial.eval z Q‖ ^ 2 = ∑ i, ‖Polynomial.eval z (P i)‖ ^ 2) ∧
+        ∀ (z : ℂ), ‖z‖ < 1 → Polynomial.eval z Q ≠ 0
+'FR.outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Circ.firstPoly {s N : ℕ} (hs : 0 < s) (hN : 100 * s ≤ N) (ξ : Fin s → ℂ) (hξ : ∀ (i : Fin s), ‖ξ i‖ = 1) :
+  ∃ A B,
+    A.natDegree < N ∧
+      B.natDegree < N ∧
+        (∀ (i : Fin s), Polynomial.eval (ξ i) A = 0) ∧
+          (∀ (z : ℂ), ‖z‖ ≤ 1 → ‖Polynomial.eval z A‖ ≤ 1) ∧
+            (∀ (z : ℂ), ‖z‖ ≤ 1 → ‖Polynomial.eval z B‖ ≤ 1) ∧
+              (∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z B ≠ 0) ∧
+                Polynomial.eval 0 A = Polynomial.eval 0 B ∧
+                  (∀ (z : ℂ), ‖z‖ ≤ 1 → ‖Polynomial.eval z A - Polynomial.eval z B‖ ≤ 1 / (4 * ↑N)) ∧
+                    ∫ (x : ℝ), 1 - ‖Polynomial.eval (Circ.e x) B‖ ^ 2 ∂Circ.μ ≤ 2 * ↑s / ↑N
+'Circ.firstPoly' depends on axioms: [propext, Classical.choice, Quot.sound]
+Circ.log_poisson (A : Polynomial ℂ) (hz : ∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z A ≠ 0) {r : ℝ} (hr : 0 ≤ r)
+  (hr' : r < 1) (x : ℝ) :
+  Real.log ‖Polynomial.eval (↑r * Circ.e x) A‖ =
+    ∫ (y : ℝ), Circ.P r (x - y) * Real.log ‖Polynomial.eval (Circ.e y) A‖ ∂Circ.μ
+'Circ.log_poisson' depends on axioms: [propext, Classical.choice, Quot.sound]
+Circ.arc_pack {N s : ℕ} (hs : 1 ≤ s) (hN : 100 * s ≤ N) (B : Polynomial ℂ) (hd : B.natDegree < N)
+  (hz : ∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z B ≠ 0) (hu : ∀ (z : ℂ), ‖z‖ ≤ 1 → ‖Polynomial.eval z B‖ ≤ 1)
+  (hm : ∫ (x : ℝ), 1 - ‖Polynomial.eval (Circ.e x) B‖ ^ 2 ∂Circ.μ ≤ 2 * ↑s / ↑N) :
+  ∃ m c L U R,
+    0 < m ∧
+      (∀ (i : Fin m), c i ∈ Set.Icc (-Real.pi) Real.pi) ∧
+        (∀ (i : Fin m), 1 / (16 * ↑N) ≤ L i) ∧
+          ∑ i, L i ≤ 128 * ↑s / ↑N ∧
+            (∀ (i : Fin m), 0 < U i) ∧
+              ∑ i, √(U i) ≤ 4096 * ↑s / √↑N ∧
+                ∑ i, U i ≤ 16777216 * ↑s ^ 2 / ↑N ∧
+                  (∀ (i : Fin m),
+                      ∫ (y : ℝ) in Set.Icc (c i - L i) (c i + L i),
+                          -2 * Real.log ‖Polynomial.eval (Circ.e y) B‖ ∂Circ.μ ≤
+                        U i) ∧
+                    Continuous R ∧
+                      (∀ (x : ℝ), 0 ≤ R x) ∧
+                        ∫ (x : ℝ), R x ∂Circ.μ ≤ 16 * ↑s / ↑N ∧
+                          ∀ x ∈ Set.Icc (-Real.pi) Real.pi,
+                            -2 * Real.log ‖Polynomial.eval (Circ.e x) B‖ ≤ R x ∨
+                              ∃ i, x ∈ Set.Icc (c i - L i) (c i + L i)
+'Circ.arc_pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+Circ.fejer_outer {N : ℕ} (hN : 0 < N) {G : ℝ → ℝ} (hG : Continuous G) :
+  ∃ D,
+    D.natDegree < N ∧
+      (∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z D ≠ 0) ∧
+        ∀ (x : ℝ), ‖Polynomial.eval (Circ.e x) D‖ ^ 2 = ∫ (y : ℝ), Circ.Φ N (x - y) * Real.exp (-G y) ∂Circ.μ
+'Circ.fejer_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Circ.two_kernel {K J G H : ℝ → ℝ} (hK : Continuous K) (nK : ∀ (y : ℝ), 0 ≤ K y)
+  (uK : ∀ (x : ℝ), ∫ (y : ℝ), K (x - y) ∂Circ.μ = 1) (hJ : Continuous J) (nJ : ∀ (y : ℝ), 0 ≤ J y)
+  (uJ : ∀ (x : ℝ), ∫ (y : ℝ), J (x - y) ∂Circ.μ = 1) (hG : Continuous G) (nG : ∀ (y : ℝ), 0 ≤ G y)
+  (nH : ∀ (y : ℝ), 0 ≤ H y) (x : ℝ) :
+  Circ.T K (Circ.T J fun z => Real.exp (-G z)) x - Real.exp (-Circ.T K H x - Circ.T K (Circ.T J G) x) ≤
+    2 * Real.exp (-G x) * min 1 (Circ.T K H x) +
+      8 * (Circ.T K (fun y => (G y - G x) ^ 2) x + Circ.T K (fun y => Circ.T J (fun z => (G z - G y) ^ 2) y) x)
+'Circ.two_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+Circ.arc_sum {H K G R : ℝ → ℝ} (hH : Continuous H) (hK : Continuous K) (hG : Continuous G) (hR : Continuous R)
+  (hH0 : ∀ (x : ℝ), 0 ≤ H x) (hK0 : ∀ (x : ℝ), 0 ≤ K x) (hG0 : ∀ (x : ℝ), 0 ≤ G x) (hR0 : ∀ (x : ℝ), 0 ≤ R x)
+  (hKp : Function.Periodic K (2 * Real.pi)) (hGp : Function.Periodic G (2 * Real.pi))
+  (hu : ∀ (x : ℝ), ∫ (y : ℝ), K (x - y) ∂Circ.μ = 1) {m : ℕ} {c L U : Fin m → ℝ} {h : ℝ} (hL : ∀ (i : Fin m), 0 < L i)
+  (hU : ∀ (i : Fin m), 0 < U i) (hh : 0 < h)
+  (hm : ∀ (i : Fin m), ∫ (y : ℝ) in Set.Icc (c i - L i) (c i + L i), H y ∂Circ.μ ≤ U i)
+  (hc : ∀ x ∈ Set.Icc (-Real.pi) Real.pi, H x ≤ R x ∨ ∃ i, x ∈ Set.Icc (c i - L i) (c i + L i))
+  (hker : ∀ (w v : ℝ), |w| ≤ Real.pi → |v| ≤ |w| / 4 → K (w + v) ≤ 512 * h / (h ^ 2 + w ^ 2))
+  (hdec : ∀ (i : Fin m) (x : ℝ), Real.exp (-G x) ≤ (|x - c i| + 16 * L i) / U i) :
+  ∫ (x : ℝ), Real.exp (-G x) * min 1 (Circ.T K H x) ∂Circ.μ ≤
+    ∫ (x : ℝ), R x ∂Circ.μ + 1000000 * ∑ i, L i + 1000000 * h * √h * ∑ i, Damp.angular (U i) h
+'Circ.arc_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Circ.angular_proof {s N m : ℕ} [NeZero m] (hs : 0 < s) (hn : 0 < N) {A B D : Polynomial ℂ}
+  (hA : ∀ (z : ℂ), ‖z‖ ≤ 1 → ‖Polynomial.eval z A‖ ≤ 1) (hB : ∀ (z : ℂ), ‖z‖ ≤ 1 → ‖Polynomial.eval z B‖ ≤ 1)
+  (hzB : ∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z B ≠ 0)
+  (hAB : ∀ (z : ℂ), ‖z‖ ≤ 1 → ‖Polynomial.eval z A - Polynomial.eval z B‖ ≤ 1 / (4 * ↑N))
+  (hzD : ∀ (z : ℂ), ‖z‖ ≤ 1 → Polynomial.eval z D ≠ 0) (hd : (A * D).natDegree < 2 * N + 1) {U c L : Fin m → ℝ}
+  {R : ℝ → ℝ} (hL : ∀ (i : Fin m), 1 / (16 * ↑N) ≤ L i) (hl : ∑ i, L i ≤ 128 * ↑s / ↑N) (hU : ∀ (i : Fin m), 0 < U i)
+  (hm :
+    ∀ (i : Fin m),
+      ∫ (y : ℝ) in Set.Icc (c i - L i) (c i + L i), -2 * Real.log ‖Polynomial.eval (Circ.e y) B‖ ∂Circ.μ ≤ U i)
+  (hR : Continuous R) (hR0 : ∀ (x : ℝ), 0 ≤ R x) (hr : ∫ (x : ℝ), R x ∂Circ.μ ≤ 16 * ↑s / ↑N)
+  (hc :
+    ∀ x ∈ Set.Icc (-Real.pi) Real.pi,
+      -2 * Real.log ‖Polynomial.eval (Circ.e x) B‖ ≤ R x ∨ ∃ i, x ∈ Set.Icc (c i - L i) (c i + L i))
+  (hD :
+    ∀ (x : ℝ), ‖Polynomial.eval (Circ.e x) D‖ ^ 2 = Circ.T (Circ.Φ N) (fun z => Real.exp (-Circ.G U c (1 / ↑N) z)) x)
+  (h : ℝ) (hh : h ∈ Set.Ioc (1 / ↑N) 1) :
+  Damp.moment N (A * D).coeff 2 h ≤
+    300000000 * ↑s / ↑N * Damp.cap (1 / ↑N) h + 2000000 * ∑ i, Damp.angular (U i) h +
+      8 * (Circ.err (Circ.P (Real.exp (-h))) (Circ.G U c (1 / ↑N)) + Circ.err (Circ.Φ N) (Circ.G U c (1 / ↑N))) /
+        (h * √h)
+'Circ.angular_proof' depends on axioms: [propext, Classical.choice, Quot.sound]
+Circ.radius_integral {s N m : ℕ} [NeZero m] (hs : 1 ≤ s) (hN : 100 * s ≤ N) {U c : Fin m → ℝ}
+  (hU : ∀ (i : Fin m), 0 < U i) (hc : ∀ (i : Fin m), c i ∈ Set.Icc (-Real.pi) Real.pi)
+  (hB : ∑ i, √(U i) ≤ 4096 * ↑s / √↑N) (F : ℕ → ℂ)
+  (hv :
+    ∀ h ∈ Set.Ioc (1 / ↑N) 1,
+      Damp.moment N F 2 h ≤
+        300000000 * ↑s / ↑N * Damp.cap (1 / ↑N) h + 2000000 * ∑ i, Damp.angular (U i) h +
+          8 * (Circ.err (Circ.P (Real.exp (-h))) (Circ.G U c (1 / ↑N)) + Circ.err (Circ.Φ N) (Circ.G U c (1 / ↑N))) /
+            (h * √h)) :
+  ∑ j ∈ Finset.range (2 * N + 1), √↑j * ‖F j‖ ^ 2 ≤ 10000000000000 * ↑s / √↑N
+'Circ.radius_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+Circ.annihilator {s N : ℕ} (hs : 0 < s) (hN : 100 * s ≤ N) (ξ : Fin s → ℂ) (hξ : ∀ (i : Fin s), ‖ξ i‖ = 1) :
+  ∃ F,
+    F.natDegree < 2 * N + 1 ∧
+      (∀ (i : Fin s), Polynomial.eval (ξ i) F = 0) ∧
+        ∑ j ∈ Finset.range (2 * N + 1), ‖F.coeff j‖ ^ 2 ≤ 1 ∧
+          1 - ‖F.coeff 0‖ ≤ 200000000 * ↑s ^ 2 / ↑N ∧
+            ∑ j ∈ Finset.range (2 * N + 1), √↑j * ‖F.coeff j‖ ^ 2 ≤ 10000000000000 * ↑s / √↑N
+'Circ.annihilator' depends on axioms: [propext, Classical.choice, Quot.sound]
+Weighted.uniform_certificate : Weighted.Family
+'Weighted.uniform_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Weighted.weighted_fourier :
+  ∃ C,
+    0 < C ∧
+      ∀ (s : ℕ),
+        0 < s →
+          ∀ (a : Fin s → ℂ) (v : Fin s → ℝ),
+            ‖Weighted.RealWave a v 0‖ ^ 2 ≤ C * ↑s * ∫ (t : ℝ) in 0 ..1, ‖Weighted.RealWave a v t‖ ^ 2 / ((↑s)⁻¹ + √t)
+'Weighted.weighted_fourier' depends on axioms: [propext, Classical.choice, Quot.sound]
+EMulti.lower_peak {p : ℝ} (hp : 2 < p) :
+  ∃ K,
+    0 < K ∧
+      ∀ (s : ℕ),
+        0 < s →
+          ∃ a v,
+            let f := Weighted.RealWave a v;
+            0 < EPeak.lp p f ∧ EPeak.B p ↑s * EPeak.lp p f ≤ K * ‖f 0‖
+'EMulti.lower_peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+EMulti.lower_pairs {p r : ℝ} (hp : 2 < p) (hr : p < r) :
+  ∃ K,
+    0 < K ∧
+      ∀ (s : ℕ),
+        0 < s →
+          ∃ a v,
+            let f := Weighted.RealWave a v;
+            0 < EPeak.lp p f ∧ EPeak.B p ↑s ^ (1 - p / r) * EPeak.lp p f ≤ K * EPeak.lp r f
+'EMulti.lower_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Weighted.no_root_s (K : ℝ) :
+  ∃ s, ∃ (_ : 0 < s), ∃ a v, K * √↑s * EPeak.lp 4 (Weighted.RealWave a v) < ‖Weighted.RealWave a v 0‖
+'Weighted.no_root_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+Weighted.ordered {s : ℕ} (a : Fin s → ℂ) (v : Fin s → ℝ) :
+  ∃ b u, StrictMono u ∧ Weighted.RealWave a v = Weighted.RealWave b u
+'Weighted.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+Erdelyi.uniform {p : ℝ} (hp : 2 < p) : Erdelyi.sharp p Erdelyi.peak fun s => EPeak.B p ↑s
+'Erdelyi.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+Erdelyi.endpoint {p : ℝ} (hp : 2 < p) : Erdelyi.sharp p (fun f => ‖f 0‖) fun s => EPeak.B p ↑s
+'Erdelyi.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Erdelyi.finite {p r : ℝ} (hp : 2 < p) (hr : p < r) : Erdelyi.sharp p (EPeak.lp r) fun s => EPeak.B p ↑s ^ (1 - p / r)
+'Erdelyi.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+Erdelyi.sharp_orders (p : ℝ) (hp : 2 < p) :
+  (Erdelyi.sharp p Erdelyi.peak fun s => EPeak.B p ↑s) ∧
+    (Erdelyi.sharp p (fun f => ‖f 0‖) fun s => EPeak.B p ↑s) ∧
+      ∀ (r : ℝ), p < r → Erdelyi.sharp p (EPeak.lp r) fun s => EPeak.B p ↑s ^ (1 - p / r)
+'Erdelyi.sharp_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Replaying 576 theorems and their dependencies (665 project declarations, 77 modules).
+Kernel replay passed for Ostro.projection_leverage
+Kernel replay passed for FR.outer
+Kernel replay passed for Circ.firstPoly
+Kernel replay passed for Circ.log_poisson
+Kernel replay passed for Circ.arc_pack
+Kernel replay passed for Circ.fejer_outer
+Kernel replay passed for Circ.two_kernel
+Kernel replay passed for Circ.arc_sum
+Kernel replay passed for Circ.angular_proof
+Kernel replay passed for Circ.radius_integral
+Kernel replay passed for Circ.annihilator
+Kernel replay passed for Weighted.uniform_certificate
+Kernel replay passed for Weighted.weighted_fourier
+Kernel replay passed for EMulti.lower_peak
+Kernel replay passed for EMulti.lower_pairs
+Kernel replay passed for Weighted.no_root_s
+Kernel replay passed for Weighted.ordered
+Kernel replay passed for Erdelyi.uniform
+Kernel replay passed for Erdelyi.endpoint
+Kernel replay passed for Erdelyi.finite
+Kernel replay passed for Erdelyi.sharp_orders
+All project theorems and their project dependencies replayed.
+
+'ExternalCheck.answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExternalCheck.critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+PASS. Kernel replay, named axiom reports and both statement checks succeeded.
